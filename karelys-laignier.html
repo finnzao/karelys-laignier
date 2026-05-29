@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARELYS LAIGNIER — FW26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter+Tight:wght@200;300;400;500&family=Italiana&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #050505;
+    --ink-soft: #0c0c0c;
+    --ink-card: #0a0a0a;
+    --bone: #e8e4dc;
+    --silver: #c8c8c8;
+    --silver-bright: #f4f4f4;
+    --accent: #8a8a8a;
+    --line: rgba(232, 228, 220, 0.08);
+    --line-bright: rgba(232, 228, 220, 0.2);
+    --ease-out: cubic-bezier(0.2, 0.9, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink);
+    color: var(--bone);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.is-loading {
+    overflow: hidden;
+    height: 100vh;
+    touch-action: none;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .intro {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.7s var(--ease-out), visibility 0s 0.7s;
+  }
+  .intro::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(40,40,40,0.2) 0%, #000 70%);
+    pointer-events: none;
+  }
+  .intro.done { opacity: 0; visibility: hidden; }
+
+  .intro-symbol {
+    width: 160px;
+    height: 224px;
+    position: relative;
+    will-change: transform, opacity;
+  }
+  .intro-symbol svg {
+    width: 100%; height: 100%;
+    overflow: visible;
+  }
+
+  .intro-line {
+    stroke: #ffffff;
+    stroke-width: 0.8;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.7));
+    transform-origin: 100px 140px;
+  }
+  .intro-line-v {
+    transform: scaleY(0);
+    animation: drawAxis 1s var(--ease-out) 0.25s forwards;
+  }
+  .intro-line-h {
+    transform: scaleX(0);
+    animation: drawAxisH 0.85s var(--ease-out) 0.55s forwards;
+  }
+  .intro-line-vs {
+    transform: scaleY(0);
+    opacity: 0.75;
+    animation: drawAxis 0.75s var(--ease-out) 0.95s forwards;
+  }
+  @keyframes drawAxis { to { transform: scaleY(1); } }
+  @keyframes drawAxisH { to { transform: scaleX(1); } }
+
+  .intro-fill {
+    opacity: 0;
+    animation: introFill 0.9s var(--ease-out) 1.45s forwards;
+  }
+  @keyframes introFill { to { opacity: 1; } }
+
+  .intro-sparkle line {
+    stroke: #ffffff;
+    stroke-width: 0.5;
+    stroke-linecap: round;
+    opacity: 0;
+    transform-origin: 100px 140px;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.9));
+  }
+  .intro-sparkle .sp-v { animation: sparkleV 0.9s var(--ease-out) 2.05s forwards; }
+  .intro-sparkle .sp-h { animation: sparkleH 0.9s var(--ease-out) 2.1s forwards; }
+  .intro-sparkle .sp-d1 { animation: sparkleD 0.8s var(--ease-out) 2.15s forwards; }
+  .intro-sparkle .sp-d2 { animation: sparkleD 0.8s var(--ease-out) 2.15s forwards; }
+
+  @keyframes sparkleV {
+    0% { opacity: 0; transform: scaleY(0); }
+    40% { opacity: 1; transform: scaleY(1.3); }
+    100% { opacity: 0; transform: scaleY(0.8); }
+  }
+  @keyframes sparkleH {
+    0% { opacity: 0; transform: scaleX(0); }
+    40% { opacity: 1; transform: scaleX(1.3); }
+    100% { opacity: 0; transform: scaleX(0.8); }
+  }
+  @keyframes sparkleD {
+    0% { opacity: 0; transform: scale(0); }
+    40% { opacity: 0.7; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(0.7); }
+  }
+
+  .intro-flash {
+    fill: #ffffff;
+    opacity: 0;
+    animation: introFlash 1.1s var(--ease-out) 2.0s forwards;
+  }
+  @keyframes introFlash {
+    0% { opacity: 0; r: 0; }
+    30% { opacity: 0.95; r: 18; }
+    100% { opacity: 0; r: 70; }
+  }
+
+  body.intro-ending .intro { opacity: 0; }
+
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--bone);
+    pointer-events: none;
+    z-index: 10000;
+    transition: width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: difference;
+    will-change: transform;
+  }
+  .cursor.expand {
+    width: 44px; height: 44px;
+    background: transparent;
+    border: 1px solid var(--bone);
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  nav, section, footer, .footer-bottom { position: relative; z-index: 2; }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    mix-blend-mode: difference;
+    color: var(--bone);
+    opacity: 0;
+    animation: navIn 1s var(--ease-out) 3.4s forwards;
+  }
+  @keyframes navIn { to { opacity: 1; } }
+
+  nav .brand {
+    font-family: 'Italiana', serif;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+  }
+  nav .links { display: flex; gap: 40px; list-style: none; }
+  nav .links a {
+    color: inherit;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    position: relative;
+    padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  nav .links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: currentColor;
+    transition: width 0.5s var(--ease-out);
+  }
+  nav .links a:hover::after { width: 100%; }
+
+  .hero {
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-symbol {
+    width: 130px;
+    opacity: 0;
+    animation:
+      heroFadeIn 1.4s var(--ease-out) 3s forwards,
+      breathe 8s ease-in-out 4.4s infinite;
+    filter: drop-shadow(0 0 35px rgba(200,200,200,0.1));
+  }
+  @keyframes heroFadeIn {
+    from { opacity: 0; transform: translateY(15px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 35px rgba(200,200,200,0.1)); }
+    50% { transform: scale(1.02); filter: drop-shadow(0 0 55px rgba(200,200,200,0.18)); }
+  }
+  .hero-wordmark {
+    font-family: 'Italiana', serif;
+    font-size: clamp(16px, 2.4vw, 22px);
+    letter-spacing: 0.6em;
+    margin-top: 56px;
+    text-transform: uppercase;
+    color: var(--silver);
+    opacity: 0;
+    animation: heroFadeIn 1.4s var(--ease-out) 3.3s forwards;
+    text-indent: 0.6em;
+  }
+  .hero-line {
+    position: absolute;
+    bottom: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(180deg, transparent, var(--accent));
+    opacity: 0;
+    animation: heroFadeIn 1.4s 3.6s forwards, lineBreathe 3.5s ease-in-out 5s infinite;
+  }
+  @keyframes lineBreathe {
+    0%, 100% { opacity: 0.4; height: 56px; }
+    50% { opacity: 1; height: 70px; }
+  }
+
+  .manifesto {
+    min-height: 100vh;
+    padding: 200px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 120px;
+    max-width: 1400px;
+    width: 100%;
+  }
+  .manifesto-label {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--accent);
+    align-self: start;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-bright);
+  }
+  .manifesto-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 3.5vw, 52px);
+    font-weight: 300;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--bone);
+  }
+  .manifesto-text em { font-style: italic; color: var(--silver-bright); }
+  .reveal-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px) rotateX(-20deg);
+    transition: opacity 1s, transform 1s;
+    transform-origin: bottom;
+  }
+  .reveal-word.in { opacity: 1; transform: translateY(0) rotateX(0); }
+
+  .showroom {
+    min-height: 100vh;
+    padding: 100px 48px 160px;
+    position: relative;
+  }
+  .showroom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 80px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .showroom-title {
+    font-family: 'Italiana', serif;
+    font-size: clamp(40px, 6vw, 84px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .showroom-title .italic {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    text-transform: lowercase;
+    letter-spacing: -0.02em;
+  }
+  .showroom-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    text-align: right;
+  }
+
+  .showroom-desktop {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 60px;
+    min-height: 700px;
+  }
+  .showroom-canvas-wrap {
+    position: relative;
+    background: radial-gradient(ellipse at center top, #0e0e0e 0%, #030303 70%);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  #showroom-3d { position: absolute; inset: 0; }
+  .showroom-canvas-wrap::before,
+  .showroom-canvas-wrap::after {
+    content: '';
+    position: absolute;
+    width: 24px; height: 24px;
+    border: 1px solid var(--line-bright);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .showroom-canvas-wrap::before { top: 16px; left: 16px; border-right: none; border-bottom: none; }
+  .showroom-canvas-wrap::after { bottom: 16px; right: 16px; border-left: none; border-top: none; }
+
+  .piece-info {
+    position: absolute;
+    bottom: 32px; left: 32px;
+    z-index: 4;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .piece-info .piece-num {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .piece-info .piece-name {
+    font-family: 'Italiana', serif;
+    font-size: 32px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone);
+    margin-bottom: 8px;
+  }
+  .piece-info .piece-price {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--silver);
+  }
+  .piece-rotate-hint {
+    position: absolute;
+    top: 32px; right: 32px;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .showroom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .piece-tab {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding: 14px 16px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--silver);
+    cursor: none;
+    text-align: left;
+    font-family: inherit;
+    transition: background 0.4s var(--ease-out), border-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+    align-items: center;
+  }
+  .piece-tab:hover {
+    background: rgba(232,228,220,0.03);
+    border-color: var(--line-bright);
+  }
+  .piece-tab.active {
+    background: rgba(232,228,220,0.06);
+    border-color: var(--silver);
+    color: var(--bone);
+  }
+  .piece-tab .tab-thumb {
+    width: 56px; height: 72px;
+    background: #050505;
+    position: relative;
+    overflow: hidden;
+  }
+  .piece-tab .tab-thumb svg { width: 100%; height: 100%; }
+  .piece-tab .tab-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .piece-tab .tab-num {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .piece-tab .tab-name {
+    font-family: 'Italiana', serif;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .showroom-mobile { display: none; }
+  .piece-card {
+    position: relative;
+    aspect-ratio: 3/4;
+    background: radial-gradient(ellipse at center 40%, #0e0e0e 0%, #030303 80%);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  }
+  .piece-card:hover {
+    border-color: var(--line-bright);
+    transform: translateY(-4px);
+  }
+  .piece-card-thumb {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .piece-card-thumb svg { width: 60%; height: 70%; }
+  .piece-card-info {
+    position: absolute;
+    bottom: 16px; left: 16px; right: 16px;
+    z-index: 2;
+  }
+  .piece-card-num {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .piece-card-name {
+    font-family: 'Italiana', serif;
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .piece-card-tap {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    border: 1px solid var(--line-bright);
+    padding: 5px 9px;
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+  }
+  .modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  .modal-content {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.94);
+    width: min(94%, 1100px);
+    height: min(86vh, 720px);
+    background: linear-gradient(180deg, #0a0a0a 0%, #050505 100%);
+    border: 1px solid var(--line-bright);
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    overflow: hidden;
+    transition: transform 0.55s var(--ease-out);
+    box-shadow: 0 60px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(232,228,220,0.04);
+  }
+  .modal.open .modal-content {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .modal-content::before,
+  .modal-content::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border: 1px solid var(--line-bright);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .modal-content::before { top: 18px; left: 18px; border-right: none; border-bottom: none; }
+  .modal-content::after { bottom: 18px; right: 18px; border-left: none; border-top: none; }
+
+  .modal-viewer {
+    position: relative;
+    background: radial-gradient(ellipse at 50% 30%, #161616 0%, #020202 75%);
+    overflow: hidden;
+  }
+  #modal-3d { position: absolute; inset: 0; }
+  .modal-rotate-hint {
+    position: absolute;
+    bottom: 24px; left: 24px;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .modal-details {
+    padding: 56px 40px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-left: 1px solid var(--line);
+  }
+  .modal-num {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .modal-name {
+    font-family: 'Italiana', serif;
+    font-size: 36px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .modal-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--silver);
+    margin-bottom: 32px;
+  }
+  .modal-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .modal-meta-item .lbl {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .modal-meta-item .val {
+    font-family: 'Italiana', serif;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    color: var(--bone);
+  }
+  .modal-price {
+    font-family: 'Italiana', serif;
+    font-size: 28px;
+    letter-spacing: 0.15em;
+    color: var(--bone);
+    margin-bottom: 20px;
+  }
+  .modal-cta {
+    background: transparent;
+    border: 1px solid var(--bone);
+    color: var(--bone);
+    padding: 16px 24px;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  }
+  .modal-cta:hover {
+    background: var(--bone);
+    color: var(--ink);
+  }
+  .modal-close {
+    position: absolute;
+    top: 18px; right: 18px;
+    width: 40px; height: 40px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--line-bright);
+    color: var(--bone);
+    cursor: none;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, transform 0.4s var(--ease-out);
+  }
+  .modal-close:hover {
+    background: rgba(232,228,220,0.1);
+    transform: rotate(90deg);
+  }
+  .modal-close svg {
+    width: 14px; height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .collection { padding: 160px 0 200px; }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 48px 80px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-title {
+    font-family: 'Italiana', serif;
+    font-size: clamp(48px, 8vw, 120px);
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .section-title .italic {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    text-transform: lowercase;
+    letter-spacing: -0.02em;
+  }
+  .section-meta {
+    text-align: right;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    line-height: 2;
+  }
+  .lookbook {
+    margin-top: 100px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 32px;
+    padding: 0 48px;
+  }
+  .look { position: relative; overflow: hidden; cursor: none; }
+  .look-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--ink-soft);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .look-img::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.7));
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.6s;
+    pointer-events: none;
+  }
+  .look:hover .look-img::before { opacity: 1; }
+  .look-img svg { width: 100%; height: 100%; display: block; transition: transform 1s var(--ease-out); }
+  .look:hover .look-img svg { transform: scale(1.04); }
+  .look-info {
+    position: absolute;
+    bottom: 24px; left: 24px; right: 24px;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.6s 0.1s var(--ease-out);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .look:hover .look-info { opacity: 1; transform: translateY(0); }
+  .look-name {
+    font-family: 'Italiana', serif;
+    font-size: 16px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .look-price { font-size: 11px; letter-spacing: 0.2em; color: var(--silver); }
+  .look-num {
+    position: absolute;
+    top: 16px; left: 16px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--silver);
+    z-index: 3;
+    mix-blend-mode: difference;
+  }
+  .look:nth-child(1) { grid-column: 1 / 6; }
+  .look:nth-child(2) { grid-column: 7 / 12; margin-top: 120px; }
+  .look:nth-child(3) { grid-column: 2 / 7; margin-top: 60px; }
+  .look:nth-child(4) { grid-column: 8 / 13; }
+  .look:nth-child(5) { grid-column: 1 / 5; margin-top: 80px; }
+  .look:nth-child(6) { grid-column: 6 / 12; margin-top: 40px; }
+
+  .quote-section {
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0 48px;
+    position: relative;
+  }
+  #quote-3d { position: absolute; inset: 0; z-index: 1; }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(34px, 4.6vw, 76px);
+    font-weight: 300;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 1100px;
+    color: var(--bone);
+    z-index: 3;
+    position: relative;
+  }
+  .quote-attr {
+    margin-top: 40px;
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+  }
+
+  .house {
+    padding: 160px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: center;
+  }
+  .house-visual {
+    aspect-ratio: 4/5;
+    background: var(--ink-soft);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  #house-3d { position: absolute; inset: 0; }
+  .house-visual::after {
+    content: 'ATELIER · SP · BR';
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Italiana', serif;
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: rgba(232,228,220,0.4);
+    z-index: 2;
+  }
+  .house-content .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: block;
+  }
+  .house-content h2 {
+    font-family: 'Italiana', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 40px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .house-content h2 .italic {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    text-transform: lowercase;
+  }
+  .house-content p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--silver);
+    margin-bottom: 24px;
+    max-width: 480px;
+  }
+  .house-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    max-width: 480px;
+  }
+  .stat .num {
+    font-family: 'Italiana', serif;
+    font-size: 36px;
+    color: var(--bone);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .stat .label { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+
+  .vault {
+    padding: 200px 48px;
+    text-align: center;
+    position: relative;
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  #vault-3d {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px; height: 400px;
+    z-index: 1;
+    opacity: 0.4;
+  }
+  .vault-content { position: relative; z-index: 3; }
+  .vault h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(40px, 6vw, 96px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    max-width: 1000px;
+    margin: 0 auto 60px;
+  }
+  .vault h2 em { font-style: italic; color: var(--silver-bright); }
+  .vault-form {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    border-bottom: 1px solid var(--bone);
+    padding-bottom: 16px;
+  }
+  .vault-form input {
+    flex: 1; background: transparent; border: none;
+    color: var(--bone); font-family: inherit;
+    font-size: 14px; letter-spacing: 0.1em; outline: none;
+  }
+  .vault-form input::placeholder { color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; font-size: 11px; }
+  .vault-form button {
+    background: transparent; border: none; color: var(--bone);
+    cursor: none; font-family: inherit;
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; padding: 0 8px;
+    transition: opacity 0.3s;
+  }
+  .vault-form button:hover { opacity: 0.7; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 60px 48px 32px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+  }
+  footer .col h4 {
+    font-size: 10px; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 24px; font-weight: 400;
+  }
+  footer .col a {
+    display: block; color: var(--silver);
+    text-decoration: none; font-size: 13px;
+    margin-bottom: 12px; transition: color 0.3s;
+  }
+  footer .col a:hover { color: var(--bone); }
+  footer .signature {
+    font-family: 'Italiana', serif;
+    font-size: 24px; letter-spacing: 0.3em;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  footer .signature-tag {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 14px;
+    color: var(--silver); max-width: 280px; line-height: 1.5;
+  }
+  .footer-bottom {
+    border-top: 1px solid var(--line);
+    margin-top: 60px;
+    padding: 24px 48px;
+    display: flex; justify-content: space-between;
+    font-size: 9px; letter-spacing: 0.3em;
+    color: var(--accent); text-transform: uppercase;
+  }
+
+  @media (max-width: 1024px) {
+    .showroom-desktop { display: none; }
+    .showroom-mobile {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .modal-content {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1.2fr 1fr;
+      height: min(90vh, 900px);
+      width: 92%;
+    }
+    .modal-details { border-left: none; border-top: 1px solid var(--line); padding: 32px 28px; }
+    .modal-name { font-size: 28px; }
+    .modal-desc { font-size: 15px; margin-bottom: 20px; }
+    .modal-meta { margin-bottom: 20px; padding: 16px 0; }
+    .modal-price { font-size: 24px; }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    nav .links { gap: 20px; }
+    nav .links a { font-size: 9px; letter-spacing: 0.25em; }
+    .manifesto { padding: 120px 24px; }
+    .manifesto-grid { grid-template-columns: 1fr; gap: 32px; }
+    .showroom { padding: 80px 24px 120px; }
+    .showroom-header { flex-direction: column; gap: 16px; align-items: flex-start; margin-bottom: 48px; }
+    .showroom-mobile { grid-template-columns: repeat(2, 1fr); }
+    .section-header { flex-direction: column; gap: 24px; padding: 0 24px 40px; }
+    .lookbook { grid-template-columns: 1fr; gap: 60px; padding: 0 24px; }
+    .look:nth-child(n) { grid-column: 1; margin-top: 0; }
+    .house { grid-template-columns: 1fr; gap: 60px; padding: 100px 24px; }
+    .vault { padding: 140px 24px; }
+    footer { grid-template-columns: 1fr 1fr; padding: 40px 24px; gap: 32px; }
+    .footer-bottom { padding: 24px; flex-direction: column; gap: 12px; }
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor { display: none; }
+    * { cursor: auto !important; }
+    .piece-card { cursor: pointer !important; }
+    .modal-close, .modal-cta { cursor: pointer !important; }
+    .intro-symbol { width: 120px; height: 168px; }
+  }
+</style>
+</head>
+<body class="is-loading">
+
+<div class="intro" id="intro">
+  <div class="intro-symbol">
+    <svg viewBox="0 0 200 280">
+      <defs>
+        <linearGradient id="introSilverV" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#e0e0e0" stop-opacity="0.3"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#808080" stop-opacity="0.4"/>
+        </linearGradient>
+        <linearGradient id="introSilverH" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#606060" stop-opacity="0.2"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#606060" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
+
+      <line class="intro-line intro-line-v" x1="100" y1="0" x2="100" y2="280"/>
+      <line class="intro-line intro-line-vs" x1="115" y1="20" x2="115" y2="240"/>
+      <line class="intro-line intro-line-h" x1="30" y1="140" x2="170" y2="140"/>
+
+      <g class="intro-fill">
+        <path d="M 100 0 L 102 140 L 100 280 L 98 140 Z" fill="url(#introSilverV)"/>
+        <path d="M 115 20 L 116 130 L 115 240 L 114 130 Z" fill="url(#introSilverV)" opacity="0.85"/>
+        <path d="M 30 138 L 100 140 L 170 138 L 100 142 Z" fill="url(#introSilverH)"/>
+      </g>
+
+      <g class="intro-sparkle">
+        <line class="sp-v" x1="100" y1="40" x2="100" y2="240"/>
+        <line class="sp-h" x1="20" y1="140" x2="180" y2="140"/>
+        <line class="sp-d1" x1="40" y1="80" x2="160" y2="200"/>
+        <line class="sp-d2" x1="160" y1="80" x2="40" y2="200"/>
+      </g>
+
+      <circle class="intro-flash" cx="100" cy="140" r="0"/>
+    </svg>
+  </div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+
+<canvas id="bg-canvas"></canvas>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="silverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0e0e0" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#808080" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="silverGradH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#606060" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#606060" stop-opacity="0.2"/>
+    </linearGradient>
+    <symbol id="mark" viewBox="0 0 200 280">
+      <path d="M 100 0 L 102 140 L 100 280 L 98 140 Z" fill="url(#silverGrad)"/>
+      <path d="M 115 20 L 116 130 L 115 240 L 114 130 Z" fill="url(#silverGrad)" opacity="0.85"/>
+      <path d="M 30 138 L 100 140 L 170 138 L 100 142 Z" fill="url(#silverGradH)"/>
+      <circle cx="100" cy="140" r="3" fill="#ffffff" opacity="0.9"/>
+      <circle cx="100" cy="140" r="8" fill="#ffffff" opacity="0.15"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="brand">KL · FW 26</div>
+  <ul class="links">
+    <li><a href="#showroom">Showroom</a></li>
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#house">The House</a></li>
+    <li><a href="#vault">The Vault</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <svg class="hero-symbol" viewBox="0 0 200 280"><use href="#mark"/></svg>
+  <div class="hero-wordmark">Karelys Laignier</div>
+  <div class="hero-line"></div>
+</section>
+
+<section class="manifesto" id="manifesto">
+  <div class="manifesto-grid">
+    <div class="manifesto-label">§ I · Manifesto</div>
+    <div class="manifesto-text" id="manifesto-text">
+      <span class="reveal-word">We</span>
+      <span class="reveal-word">do</span>
+      <span class="reveal-word">not</span>
+      <span class="reveal-word">dress</span>
+      <span class="reveal-word">bodies.</span>
+      <span class="reveal-word"><em>We</em></span>
+      <span class="reveal-word"><em>shroud</em></span>
+      <span class="reveal-word"><em>them.</em></span>
+      <br>
+      <span class="reveal-word">Each</span>
+      <span class="reveal-word">garment</span>
+      <span class="reveal-word">is</span>
+      <span class="reveal-word">a</span>
+      <span class="reveal-word">passage —</span>
+      <span class="reveal-word">an</span>
+      <span class="reveal-word">act</span>
+      <span class="reveal-word">of</span>
+      <span class="reveal-word">becoming.</span>
+    </div>
+  </div>
+</section>
+
+<section class="showroom" id="showroom">
+  <div class="showroom-header">
+    <h2 class="showroom-title">The <span class="italic">forms</span></h2>
+    <div class="showroom-eyebrow">§ II · 3D Showroom</div>
+  </div>
+
+  <div class="showroom-desktop">
+    <div class="showroom-canvas-wrap">
+      <div id="showroom-3d"></div>
+      <div class="piece-rotate-hint">Drag to rotate</div>
+      <div class="piece-info" id="pieceInfo"></div>
+    </div>
+    <div class="showroom-list" id="pieceList"></div>
+  </div>
+
+  <div class="showroom-mobile" id="showroomMobile"></div>
+</section>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+    </button>
+    <div class="modal-viewer">
+      <div id="modal-3d"></div>
+      <div class="modal-rotate-hint">Drag to rotate</div>
+    </div>
+    <div class="modal-details">
+      <div>
+        <span class="modal-num" id="modalNum"></span>
+        <h3 class="modal-name" id="modalName"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-meta">
+          <div class="modal-meta-item">
+            <span class="lbl">Material</span>
+            <span class="val" id="modalMaterial"></span>
+          </div>
+          <div class="modal-meta-item">
+            <span class="lbl">Edition</span>
+            <span class="val">200 / FW26</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="modal-price" id="modalPrice"></div>
+        <button class="modal-cta">Add to Vault</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="collection" id="collection">
+  <div class="section-header">
+    <h1 class="section-title">The <span class="italic">collection</span></h1>
+    <div class="section-meta">
+      Fall · Winter 2026<br>
+      Twenty-Four Pieces<br>
+      Released 27 · 05 · 26
+    </div>
+  </div>
+
+  <div class="lookbook">
+    <div class="look" data-hover>
+      <div class="look-num">01 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg1" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#050505"/></radialGradient>
+            <linearGradient id="coat1" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#252525"/><stop offset="50%" stop-color="#0a0a0a"/><stop offset="100%" stop-color="#000"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg1)"/>
+          <ellipse cx="150" cy="80" rx="22" ry="28" fill="#1a1a1a"/>
+          <path d="M 110 110 Q 100 200 95 380 L 205 380 Q 200 200 190 110 Q 170 100 150 100 Q 130 100 110 110 Z" fill="url(#coat1)"/>
+          <path d="M 130 110 L 150 160 L 170 110" stroke="#333" stroke-width="0.5" fill="none"/>
+          <rect x="110" y="200" width="80" height="4" fill="#000"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Obsidian Coat</div><div class="look-price">R$ 4.890</div></div>
+    </div>
+    <div class="look" data-hover>
+      <div class="look-num">02 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg2" cx="40%" cy="50%" r="80%"><stop offset="0%" stop-color="#161616"/><stop offset="100%" stop-color="#030303"/></radialGradient>
+            <linearGradient id="hoodie1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1f1f1f"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg2)"/>
+          <path d="M 110 90 Q 150 50 190 90 L 195 130 Q 150 110 105 130 Z" fill="#181818"/>
+          <path d="M 100 130 L 90 280 L 110 380 L 190 380 L 210 280 L 200 130 Z" fill="url(#hoodie1)"/>
+          <path d="M 115 220 L 130 260 L 170 260 L 185 220" stroke="#2a2a2a" stroke-width="1" fill="none"/>
+          <use href="#mark" x="138" y="155" width="24" height="34" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Ritual Hoodie</div><div class="look-price">R$ 1.290</div></div>
+    </div>
+    <div class="look" data-hover>
+      <div class="look-num">03 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg3" cx="60%" cy="30%" r="90%"><stop offset="0%" stop-color="#1d1d1d"/><stop offset="100%" stop-color="#020202"/></radialGradient>
+            <linearGradient id="cargo1" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg3)"/>
+          <rect x="100" y="60" width="100" height="20" fill="#1a1a1a"/>
+          <path d="M 100 80 L 80 380 L 145 380 L 148 80 Z" fill="url(#cargo1)"/>
+          <path d="M 152 80 L 155 380 L 220 380 L 200 80 Z" fill="url(#cargo1)"/>
+          <rect x="92" y="180" width="40" height="55" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+          <rect x="168" y="180" width="40" height="55" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Pilgrim Cargo</div><div class="look-price">R$ 1.490</div></div>
+    </div>
+    <div class="look" data-hover>
+      <div class="look-num">04 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg4" cx="30%" cy="60%" r="80%"><stop offset="0%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#040404"/></radialGradient>
+            <linearGradient id="leather1" x1="40%" y1="0%" x2="60%" y2="100%"><stop offset="0%" stop-color="#2a2a2a"/><stop offset="50%" stop-color="#151515"/><stop offset="100%" stop-color="#050505"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg4)"/>
+          <ellipse cx="150" cy="75" rx="20" ry="25" fill="#161616"/>
+          <path d="M 105 105 Q 95 110 92 130 L 88 240 L 100 280 L 200 280 L 212 240 L 208 130 Q 205 110 195 105 Q 175 100 150 100 Q 125 100 105 105 Z" fill="url(#leather1)"/>
+          <path d="M 130 110 L 145 200 L 150 110" fill="#080808"/>
+          <path d="M 170 110 L 155 200 L 150 110" fill="#1a1a1a"/>
+          <circle cx="155" cy="140" r="1" fill="#999"/>
+          <circle cx="153" cy="180" r="1" fill="#999"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Ascension Jacket</div><div class="look-price">R$ 3.290</div></div>
+    </div>
+    <div class="look" data-hover>
+      <div class="look-num">05 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg5" cx="50%" cy="20%" r="90%"><stop offset="0%" stop-color="#1c1c1c"/><stop offset="100%" stop-color="#020202"/></radialGradient>
+            <linearGradient id="silk1" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#303030"/><stop offset="40%" stop-color="#181818"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg5)"/>
+          <path d="M 130 90 Q 140 85 150 88 Q 160 85 170 90 L 175 130 Q 180 200 195 320 L 195 380 L 105 380 L 105 320 Q 120 200 125 130 Z" fill="url(#silk1)"/>
+          <line x1="135" y1="90" x2="138" y2="60" stroke="#2a2a2a" stroke-width="0.8"/>
+          <line x1="165" y1="90" x2="162" y2="60" stroke="#2a2a2a" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Vespers Slip</div><div class="look-price">R$ 2.190</div></div>
+    </div>
+    <div class="look" data-hover>
+      <div class="look-num">06 / 06</div>
+      <div class="look-img">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lookBg6" cx="50%" cy="50%" r="80%"><stop offset="0%" stop-color="#181818"/><stop offset="100%" stop-color="#030303"/></radialGradient>
+            <linearGradient id="tee1" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#1d1d1d"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#lookBg6)"/>
+          <path d="M 80 110 L 70 160 L 100 170 L 100 320 L 200 320 L 200 170 L 230 160 L 220 110 Q 200 95 175 100 Q 150 92 125 100 Q 100 95 80 110 Z" fill="url(#tee1)"/>
+          <ellipse cx="150" cy="105" rx="22" ry="6" fill="#0a0a0a"/>
+          <use href="#mark" x="135" y="190" width="30" height="42" opacity="0.55"/>
+        </svg>
+      </div>
+      <div class="look-info"><div class="look-name">Monolith Tee</div><div class="look-price">R$ 690</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="quote-section">
+  <div id="quote-3d"></div>
+  <div>
+    <p class="quote-text">"Black is not absence.<br>It is the <em>distillation</em> of every<br>color we have ever worn."</p>
+    <div class="quote-attr">— Karelys Laignier, Caracas · 2022</div>
+  </div>
+</section>
+
+<section class="house" id="house">
+  <div class="house-visual">
+    <div id="house-3d"></div>
+  </div>
+  <div class="house-content">
+    <span class="eyebrow">§ III · The House</span>
+    <h2>Of dust, <span class="italic">of</span><br>devotion.</h2>
+    <p>Founded in 2022 in the quiet outskirts of São Paulo, Karelys Laignier is not a label — it is a small house of seven hands, working in slow rebellion against the spectacle of fast fashion.</p>
+    <p>Each piece is cut, sewn, and finished within our atelier, in editions of no more than two hundred. The cruciform mark, born from a sketch of a sword pressed against silk, signs every garment as both a relic and a promise.</p>
+    <div class="house-stats">
+      <div class="stat"><span class="num">07</span><span class="label">Artisans</span></div>
+      <div class="stat"><span class="num">200</span><span class="label">Per Edition</span></div>
+      <div class="stat"><span class="num">04</span><span class="label">Years</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="vault" id="vault">
+  <div id="vault-3d"></div>
+  <div class="vault-content">
+    <h2>Enter the <em>Vault</em>.<br>Receive the next descent<br>before the world does.</h2>
+    <form class="vault-form" onsubmit="event.preventDefault(); this.querySelector('button').innerText='✓ Welcomed';">
+      <input type="email" placeholder="Your Email" required>
+      <button type="submit">Submit →</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <div class="signature">Karelys Laignier</div>
+    <div class="signature-tag">A house of slow garments, made in São Paulo, worn by those who do not require permission.</div>
+  </div>
+  <div class="col"><h4>Shop</h4><a href="#">Women</a><a href="#">Men</a><a href="#">Archive</a><a href="#">Editions</a></div>
+  <div class="col"><h4>House</h4><a href="#">Atelier</a><a href="#">Press</a><a href="#">Lookbook</a><a href="#">Stockists</a></div>
+  <div class="col"><h4>Follow</h4><a href="#">Instagram</a><a href="#">Tiktok</a><a href="#">Pinterest</a><a href="#">Substack</a></div>
+</footer>
+<div class="footer-bottom">
+  <span>© MMXXVI · Karelys Laignier</span>
+  <span>São Paulo · Caracas · Paris</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const INTRO_DURATION = 3400;
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+  const App = {
+    pieces: [
+      {
+        num: '01', name: 'Obsidian Coat', price: 'R$ 4.890', material: 'Italian Wool',
+        desc: 'A floor-grazing coat in heavy compacted wool. Hand-finished lapels, three concealed silver studs, leather-bound belt. Cut on a single cross-front pattern.',
+      },
+      {
+        num: '02', name: 'Ritual Hoodie', price: 'R$ 1.290', material: 'Loop-back Cotton',
+        desc: 'Garment-dyed heavyweight cotton with a deep hood and embossed cruciform on the chest. Boxy, slightly cropped, made to hang.',
+      },
+      {
+        num: '03', name: 'Pilgrim Cargo', price: 'R$ 1.490', material: 'Brushed Cotton Twill',
+        desc: 'Wide-leg cargos with deep utility pockets and reinforced inseams. Built for movement, weight on the hip, drape from the knee.',
+      },
+      {
+        num: '04', name: 'Ascension Jacket', price: 'R$ 3.290', material: 'Calf Leather',
+        desc: 'Cropped biker silhouette in vegetable-tanned calf leather. Asymmetric front zip, four chrome studs, lapel that folds open or closed.',
+      },
+      {
+        num: '05', name: 'Vespers Slip', price: 'R$ 2.190', material: 'Mulberry Silk',
+        desc: 'Bias-cut slip in heavy mulberry silk. Vertical sheen, twin spaghetti straps, hem grazes the ankle. Worn alone or beneath.',
+      },
+      {
+        num: '06', name: 'Monolith Tee', price: 'R$ 690', material: 'Heavy Cotton Jersey',
+        desc: 'Boxy oversized tee in 280gsm jersey. Centered cruciform pressed in tonal silver. Drop shoulders, square hem.',
+      },
+    ],
+  };
+
+  App.pieces.forEach((p, i) => p.factory = () => makeGarment(i));
+
+  const thumbnailSVG = [
+    `<svg viewBox="0 0 60 80"><defs><linearGradient id="ts1" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#2a2a2a"/><stop offset="100%" stop-color="#000"/></linearGradient></defs><path d="M 22 14 L 18 30 L 16 76 L 44 76 L 42 30 L 38 14 Q 30 10 22 14 Z" fill="url(#ts1)"/></svg>`,
+    `<svg viewBox="0 0 60 80"><defs><linearGradient id="ts2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#252525"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient></defs><path d="M 20 10 Q 30 4 40 10 L 42 22 Q 30 18 18 22 Z" fill="#1c1c1c"/><path d="M 18 22 L 16 56 L 20 76 L 40 76 L 44 56 L 42 22 Z" fill="url(#ts2)"/></svg>`,
+    `<svg viewBox="0 0 60 80"><rect x="18" y="10" width="24" height="6" fill="#1f1f1f"/><path d="M 18 16 L 14 76 L 28 76 L 29 16 Z" fill="#1c1c1c"/><path d="M 31 16 L 32 76 L 46 76 L 42 16 Z" fill="#1c1c1c"/></svg>`,
+    `<svg viewBox="0 0 60 80"><defs><linearGradient id="ts4" x1="40%" y1="0%" x2="60%" y2="100%"><stop offset="0%" stop-color="#2e2e2e"/><stop offset="100%" stop-color="#050505"/></linearGradient></defs><ellipse cx="30" cy="14" rx="5" ry="6" fill="#181818"/><path d="M 19 20 L 16 50 L 22 60 L 38 60 L 44 50 L 41 20 Q 35 17 30 17 Q 25 17 19 20 Z" fill="url(#ts4)"/></svg>`,
+    `<svg viewBox="0 0 60 80"><defs><linearGradient id="ts5" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#363636"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient></defs><path d="M 26 16 Q 30 14 34 16 L 36 26 Q 39 50 42 76 L 18 76 Q 21 50 24 26 Z" fill="url(#ts5)"/></svg>`,
+    `<svg viewBox="0 0 60 80"><defs><linearGradient id="ts6" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#222"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient></defs><path d="M 16 18 L 14 30 L 20 32 L 20 64 L 40 64 L 40 32 L 46 30 L 44 18 Q 30 12 16 18 Z" fill="url(#ts6)"/></svg>`,
+  ];
+
+  function startIntro() {
+    document.body.classList.add('is-loading');
+    setTimeout(() => {
+      document.getElementById('intro').classList.add('done');
+      document.body.classList.remove('is-loading');
+    }, INTRO_DURATION);
+  }
+
+  function initCursor() {
+    if (isTouch) return;
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+    });
+    document.addEventListener('mouseenter', () => cursor.style.opacity = '1');
+    const expand = () => cursor.classList.add('expand');
+    const contract = () => cursor.classList.remove('expand');
+    document.querySelectorAll('a, button, [data-hover], input, .piece-tab, .piece-card').forEach(el => {
+      el.addEventListener('mouseenter', expand);
+      el.addEventListener('mouseleave', contract);
+    });
+    document.addEventListener('mouseenter', e => {
+      if (e.target.matches && e.target.matches('a, button, [data-hover], input, .piece-tab, .piece-card')) {
+        expand();
+      }
+    }, true);
+  }
+
+  function initManifesto() {
+    const words = document.querySelectorAll('.reveal-word');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          words.forEach((w, i) => setTimeout(() => w.classList.add('in'), i * 80));
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    obs.observe(document.getElementById('manifesto-text'));
+  }
+
+  function createMarkGeometry() {
+    const group = new THREE.Group();
+    const silver = new THREE.MeshPhysicalMaterial({
+      color: 0xe8e8e8, metalness: 1.0, roughness: 0.15,
+      clearcoat: 1.0, clearcoatRoughness: 0.1,
+    });
+    const ts = new THREE.Mesh(new THREE.ConeGeometry(0.08, 2.8, 8), silver); ts.position.y = 1.4;
+    const bs = new THREE.Mesh(new THREE.ConeGeometry(0.08, 2.8, 8), silver); bs.position.y = -1.4; bs.rotation.z = Math.PI;
+    group.add(ts, bs);
+    const ts2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 2.2, 8), silver); ts2.position.set(0.35, 1.1, 0);
+    const bs2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 2.2, 8), silver); bs2.position.set(0.35, -1.1, 0); bs2.rotation.z = Math.PI;
+    group.add(ts2, bs2);
+    const lb = new THREE.Mesh(new THREE.ConeGeometry(0.05, 1.6, 8), silver); lb.position.x = -0.8; lb.rotation.z = Math.PI / 2;
+    const rb = new THREE.Mesh(new THREE.ConeGeometry(0.05, 1.6, 8), silver); rb.position.x = 0.8; rb.rotation.z = -Math.PI / 2;
+    group.add(lb, rb);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    group.add(core);
+    return group;
+  }
+
+  const Materials = {
+    wool: () => new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 0.95, metalness: 0.0 }),
+    cotton: () => new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.85, metalness: 0.0 }),
+    leather: () => new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, roughness: 0.25, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.2 }),
+    silk: () => new THREE.MeshPhysicalMaterial({ color: 0x161616, roughness: 0.4, metalness: 0.0, clearcoat: 0.6, sheen: 1.0, sheenColor: new THREE.Color(0x333333) }),
+    heavy: () => new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.9 }),
+  };
+
+  function extrude(shape, depth = 0.4) {
+    return new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true,
+      bevelSize: 0.06, bevelThickness: 0.06,
+      bevelSegments: 3, curveSegments: 12,
+    });
+  }
+
+  const Garments = {};
+
+  Garments.coat = () => {
+    const g = new THREE.Group();
+    const mat = Materials.wool();
+    const s = new THREE.Shape();
+    s.moveTo(-0.5, 2.3); s.quadraticCurveTo(0, 2.5, 0.5, 2.3);
+    s.lineTo(1.3, 2); s.lineTo(1.5, 1.5); s.lineTo(1.45, -1);
+    s.lineTo(1.6, -3); s.lineTo(-1.6, -3);
+    s.lineTo(-1.45, -1); s.lineTo(-1.5, 1.5); s.lineTo(-1.3, 2); s.lineTo(-0.5, 2.3);
+    g.add(new THREE.Mesh(extrude(s, 0.5), mat));
+    const lap = new THREE.Shape();
+    lap.moveTo(-0.4, 2.2); lap.lineTo(0, 0.5); lap.lineTo(0.4, 2.2); lap.lineTo(-0.4, 2.2);
+    const lm = new THREE.Mesh(new THREE.ExtrudeGeometry(lap, { depth: 0.1, bevelEnabled: false }),
+      new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.85 }));
+    lm.position.z = 0.55; g.add(lm);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.15, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 0.7 }));
+    belt.position.set(0, -0.3, 0.28); g.add(belt);
+    for (let i = 0; i < 3; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: 1, roughness: 0.3 }));
+      b.position.set(0.3, 1.2 - i * 0.5, 0.6); g.add(b);
+    }
+    return g;
+  };
+
+  Garments.hoodie = () => {
+    const g = new THREE.Group();
+    const mat = Materials.cotton();
+    const s = new THREE.Shape();
+    s.moveTo(-0.5, 2); s.lineTo(0.5, 2);
+    s.lineTo(1.3, 1.8); s.lineTo(1.5, 1.3); s.lineTo(1.45, 0.3);
+    s.lineTo(1.6, -2.2); s.lineTo(-1.6, -2.2);
+    s.lineTo(-1.45, 0.3); s.lineTo(-1.5, 1.3); s.lineTo(-1.3, 1.8); s.lineTo(-0.5, 2);
+    g.add(new THREE.Mesh(extrude(s, 0.55), mat));
+    const hood = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.3, 16, 32, Math.PI), mat);
+    hood.position.set(0, 2.1, 0.25); hood.rotation.x = -Math.PI / 2; g.add(hood);
+    const pk = new THREE.Shape();
+    pk.moveTo(-0.9, -0.2); pk.lineTo(-0.7, -1.2); pk.lineTo(0.7, -1.2); pk.lineTo(0.9, -0.2); pk.lineTo(-0.9, -0.2);
+    const pm = new THREE.Mesh(new THREE.ExtrudeGeometry(pk, { depth: 0.1, bevelEnabled: false }),
+      new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.9 }));
+    pm.position.z = 0.6; g.add(pm);
+    const vMark = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.7, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x666666, metalness: 0.9, roughness: 0.3 }));
+    vMark.position.set(0, 1.1, 0.62); g.add(vMark);
+    const hMark = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x666666, metalness: 0.9, roughness: 0.3 }));
+    hMark.position.set(0, 1.1, 0.62); g.add(hMark);
+    return g;
+  };
+
+  Garments.cargo = () => {
+    const g = new THREE.Group();
+    const mat = Materials.heavy();
+    const waist = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.7),
+      new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.85 }));
+    waist.position.y = 2.4; g.add(waist);
+    const leg = new THREE.Shape();
+    leg.moveTo(-0.55, 2.2); leg.lineTo(0.55, 2.2);
+    leg.lineTo(0.7, -2.3); leg.lineTo(-0.85, -2.3); leg.lineTo(-0.55, 2.2);
+    const lL = new THREE.Mesh(extrude(leg, 0.55), mat); lL.position.x = -0.7; g.add(lL);
+    const rL = lL.clone(); rL.position.x = 0.7; rL.scale.x = -1; g.add(rL);
+    for (const side of [-1, 1]) {
+      const pk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 }));
+      pk.position.set(side * 0.7, 0.4, 0.55); g.add(pk);
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 0.8 }));
+      fl.position.set(side * 0.7, 0.85, 0.6); g.add(fl);
+    }
+    return g;
+  };
+
+  Garments.jacket = () => {
+    const g = new THREE.Group();
+    const mat = Materials.leather();
+    const s = new THREE.Shape();
+    s.moveTo(-0.4, 2.2); s.quadraticCurveTo(0, 2.4, 0.4, 2.2);
+    s.lineTo(1.4, 2); s.lineTo(1.6, 1.5); s.lineTo(1.5, -1.5);
+    s.lineTo(1.55, -1.8); s.lineTo(-1.55, -1.8);
+    s.lineTo(-1.5, -1.5); s.lineTo(-1.6, 1.5); s.lineTo(-1.4, 2); s.lineTo(-0.4, 2.2);
+    g.add(new THREE.Mesh(extrude(s, 0.55), mat));
+    const lap = new THREE.Shape();
+    lap.moveTo(0.3, 2.2); lap.lineTo(0.7, 0); lap.lineTo(0.0, 1); lap.lineTo(-0.1, 2.2); lap.lineTo(0.3, 2.2);
+    const lm = new THREE.Mesh(new THREE.ExtrudeGeometry(lap, { depth: 0.08, bevelEnabled: false }),
+      new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.3, clearcoat: 0.9 }));
+    lm.position.z = 0.58; g.add(lm);
+    const zip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 4, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x999999, metalness: 1, roughness: 0.4 }));
+    zip.position.set(0.05, 0.1, 0.62); zip.rotation.z = 0.04; g.add(zip);
+    for (let i = 0; i < 4; i++) {
+      const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 16),
+        new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 1, roughness: 0.35 }));
+      stud.rotation.x = Math.PI / 2;
+      stud.position.set(0.7, 1.5 - i * 0.5, 0.62); g.add(stud);
+    }
+    return g;
+  };
+
+  Garments.slip = () => {
+    const g = new THREE.Group();
+    const mat = Materials.silk();
+    const s = new THREE.Shape();
+    s.moveTo(-0.5, 2); s.lineTo(0.5, 2);
+    s.lineTo(0.7, 1.5); s.lineTo(0.9, 0); s.lineTo(1.4, -2.8);
+    s.lineTo(-1.4, -2.8);
+    s.lineTo(-0.9, 0); s.lineTo(-0.7, 1.5); s.lineTo(-0.5, 2);
+    g.add(new THREE.Mesh(extrude(s, 0.35), mat));
+    for (const x of [-0.35, 0.35]) {
+      const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.8, 8), mat);
+      strap.position.set(x, 2.35, 0.05); strap.rotation.x = -0.1; g.add(strap);
+    }
+    for (let i = 0; i < 3; i++) {
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 4),
+        new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0.4 }));
+      sh.position.set(-0.4 + i * 0.4, -0.3, 0.42); g.add(sh);
+    }
+    return g;
+  };
+
+  Garments.tee = () => {
+    const g = new THREE.Group();
+    const mat = Materials.cotton();
+    const s = new THREE.Shape();
+    s.moveTo(-0.5, 1.6); s.lineTo(0.5, 1.6);
+    s.lineTo(1.6, 1.4); s.lineTo(1.7, 0.7); s.lineTo(1.1, 0.6);
+    s.lineTo(1.0, -1.8); s.lineTo(-1.0, -1.8);
+    s.lineTo(-1.1, 0.6); s.lineTo(-1.7, 0.7); s.lineTo(-1.6, 1.4); s.lineTo(-0.5, 1.6);
+    g.add(new THREE.Mesh(extrude(s, 0.45), mat));
+    const neck = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.95 }));
+    neck.position.set(0, 1.55, 0.47); neck.scale.set(1, 0.4, 1); g.add(neck);
+    const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.9, roughness: 0.25 }));
+    v.position.set(0, 0.2, 0.49); g.add(v);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.9, roughness: 0.25 }));
+    c.position.set(0, 0.2, 0.49); g.add(c);
+    return g;
+  };
+
+  const garmentBuilders = [Garments.coat, Garments.hoodie, Garments.cargo, Garments.jacket, Garments.slip, Garments.tee];
+  function makeGarment(index) { return garmentBuilders[index](); }
+
+  class GarmentViewer {
+    constructor(container, options = {}) {
+      this.container = container;
+      this.options = Object.assign({ autoRotate: true, intensity: 1 }, options);
+      this.init();
+    }
+
+    init() {
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
+      this.camera.position.set(0, 0, 9);
+
+      this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      this.renderer.setSize(w, h);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.renderer.outputEncoding = THREE.sRGBEncoding;
+      this.container.appendChild(this.renderer.domElement);
+
+      this.setupLights();
+      this.setupGround();
+      this.setupInteraction();
+
+      this.pieceContainer = new THREE.Group();
+      this.scene.add(this.pieceContainer);
+      this.currentPiece = null;
+      this.targetRotX = 0;
+      this.velocityY = 0;
+      this.time = 0;
+
+      this.handleResize = () => this.onResize();
+      window.addEventListener('resize', this.handleResize);
+
+      this.animate();
+    }
+
+    setupLights() {
+      const ix = this.options.intensity;
+      this.scene.add(new THREE.AmbientLight(0x101010, 0.4 * ix));
+      const key = new THREE.DirectionalLight(0xffffff, 1.5 * ix); key.position.set(5, 8, 5); this.scene.add(key);
+      const rim = new THREE.DirectionalLight(0xb0b0d0, 1.0 * ix); rim.position.set(-6, 2, -4); this.scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.5 * ix); fill.position.set(0, -3, 6); this.scene.add(fill);
+      const top = new THREE.PointLight(0xffffff, 0.8 * ix, 15); top.position.set(0, 5, 3); this.scene.add(top);
+    }
+
+    setupGround() {
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 20),
+        new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.5, metalness: 0.4 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -3.2;
+      this.scene.add(ground);
+
+      const pool = new THREE.Mesh(
+        new THREE.CircleGeometry(2.5, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.04 })
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.y = -3.19;
+      this.scene.add(pool);
+    }
+
+    setupInteraction() {
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      const el = this.container;
+
+      const start = (x, y) => { isDragging = true; prevX = x; prevY = y; };
+      const move = (x, y) => {
+        if (!isDragging || !this.currentPiece) return;
+        const dx = x - prevX;
+        const dy = y - prevY;
+        this.velocityY = dx * 0.012;
+        this.targetRotX = Math.max(-0.4, Math.min(0.4, this.targetRotX + dy * 0.005));
+        prevX = x; prevY = y;
+      };
+      const end = () => { isDragging = false; };
+
+      el.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) {
+          move(e.touches[0].clientX, e.touches[0].clientY);
+          e.preventDefault();
+        }
+      }, { passive: false });
+      el.addEventListener('touchend', end);
+    }
+
+    loadPiece(index, onComplete) {
+      const oldPiece = this.currentPiece;
+      const newPiece = App.pieces[index].factory();
+      newPiece.scale.set(0.9, 0.9, 0.9);
+
+      newPiece.traverse(c => {
+        if (c.isMesh) {
+          c.material = c.material.clone();
+          c.material.transparent = true;
+          c.material.opacity = 0;
+        }
+      });
+
+      this.pieceContainer.add(newPiece);
+      this.currentPiece = newPiece;
+
+      let progress = 0;
+      const startTime = performance.now();
+      const fadeDuration = 600;
+
+      const fadeAnimation = () => {
+        const elapsed = performance.now() - startTime;
+        progress = Math.min(elapsed / fadeDuration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        newPiece.traverse(c => { if (c.isMesh) c.material.opacity = eased; });
+        if (oldPiece) oldPiece.traverse(c => { if (c.isMesh) c.material.opacity = 1 - eased; });
+
+        if (progress < 1) requestAnimationFrame(fadeAnimation);
+        else {
+          if (oldPiece) this.pieceContainer.remove(oldPiece);
+          if (onComplete) onComplete();
+        }
+      };
+      fadeAnimation();
+    }
+
+    animate() {
+      this._raf = requestAnimationFrame(() => this.animate());
+      this.time += 0.01;
+
+      if (this.currentPiece) {
+        this.velocityY *= 0.96;
+        this.currentPiece.rotation.y += this.velocityY;
+        if (this.options.autoRotate && Math.abs(this.velocityY) < 0.0015) {
+          this.currentPiece.rotation.y += 0.004;
+        }
+        this.currentPiece.rotation.x += (this.targetRotX - this.currentPiece.rotation.x) * 0.06;
+        this.currentPiece.position.y = Math.sin(this.time * 0.7) * 0.08 - 0.3;
+      }
+
+      this.renderer.render(this.scene, this.camera);
+    }
+
+    onResize() {
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    }
+
+    destroy() {
+      cancelAnimationFrame(this._raf);
+      window.removeEventListener('resize', this.handleResize);
+      this.renderer.dispose();
+      this.container.innerHTML = '';
+    }
+  }
+
+  function initShowroomDesktop() {
+    const wrap = document.querySelector('.showroom-desktop');
+    if (!wrap || wrap.offsetParent === null) return;
+
+    const viewer = new GarmentViewer(document.getElementById('showroom-3d'));
+    const list = document.getElementById('pieceList');
+    list.innerHTML = '';
+
+    function updateInfo(i) {
+      const p = App.pieces[i];
+      document.getElementById('pieceInfo').innerHTML =
+        `<div class="piece-num">N° ${p.num} / 06</div>
+         <div class="piece-name">${p.name}</div>
+         <div class="piece-price">${p.price}</div>`;
+      document.querySelectorAll('.piece-tab').forEach((t, idx) => {
+        t.classList.toggle('active', idx === i);
+      });
+    }
+
+    App.pieces.forEach((p, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'piece-tab' + (i === 0 ? ' active' : '');
+      btn.setAttribute('data-hover', '');
+      btn.innerHTML = `
+        <div class="tab-thumb">${thumbnailSVG[i]}</div>
+        <div class="tab-text">
+          <div class="tab-num">N° ${p.num}</div>
+          <div class="tab-name">${p.name}</div>
+        </div>`;
+      btn.addEventListener('click', () => {
+        viewer.loadPiece(i);
+        updateInfo(i);
+      });
+      list.appendChild(btn);
+    });
+
+    viewer.loadPiece(0);
+    updateInfo(0);
+    App.showroomViewer = viewer;
+  }
+
+  function initShowroomMobile() {
+    const wrap = document.getElementById('showroomMobile');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    App.pieces.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'piece-card';
+      card.setAttribute('data-hover', '');
+      card.innerHTML = `
+        <div class="piece-card-tap">View 3D</div>
+        <div class="piece-card-thumb">${thumbnailSVG[i]}</div>
+        <div class="piece-card-info">
+          <div class="piece-card-num">N° ${p.num} / 06</div>
+          <div class="piece-card-name">${p.name}</div>
+        </div>`;
+      card.addEventListener('click', () => Modal.open(i));
+      wrap.appendChild(card);
+    });
+  }
+
+  const Modal = {
+    el: null,
+    viewer: null,
+    isOpen: false,
+
+    init() {
+      this.el = document.getElementById('modal');
+      document.getElementById('modalClose').addEventListener('click', () => this.close());
+      this.el.querySelectorAll('[data-modal-close]').forEach(el => {
+        el.addEventListener('click', () => this.close());
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && this.isOpen) this.close();
+      });
+    },
+
+    open(pieceIndex) {
+      this.isOpen = true;
+      document.body.classList.add('modal-open');
+      this.el.classList.add('open');
+      this.el.setAttribute('aria-hidden', 'false');
+
+      const p = App.pieces[pieceIndex];
+      document.getElementById('modalNum').textContent = `N° ${p.num} / 06`;
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalDesc').textContent = p.desc;
+      document.getElementById('modalMaterial').textContent = p.material;
+      document.getElementById('modalPrice').textContent = p.price;
+
+      setTimeout(() => {
+        if (!this.viewer) {
+          this.viewer = new GarmentViewer(document.getElementById('modal-3d'), { intensity: 1.15 });
+        } else {
+          this.viewer.onResize();
+        }
+        this.viewer.loadPiece(pieceIndex);
+      }, 50);
+    },
+
+    close() {
+      this.isOpen = false;
+      this.el.classList.remove('open');
+      this.el.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    },
+  };
+
+  function initBgParticles() {
+    const canvas = document.getElementById('bg-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 30;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const count = isTouch ? 350 : 600;
+    const geom = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    const speeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 80;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 80;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+      speeds[i] = 0.005 + Math.random() * 0.012;
+    }
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const points = new THREE.Points(geom, new THREE.PointsMaterial({
+      color: 0xc8c8c8, size: 0.07, transparent: true, opacity: 0.4,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+    }));
+    scene.add(points);
+
+    let scrollY = 0;
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const pos = geom.attributes.position.array;
+      for (let i = 0; i < count; i++) {
+        pos[i * 3 + 1] += speeds[i];
+        if (pos[i * 3 + 1] > 40) pos[i * 3 + 1] = -40;
+      }
+      geom.attributes.position.needsUpdate = true;
+      camera.position.y = -scrollY * 0.005;
+      points.rotation.y += 0.0003;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  function initQuote3D() {
+    const c = document.getElementById('quote-3d');
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, c.clientWidth / c.clientHeight, 0.1, 100);
+    cam.position.z = 12;
+    const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    r.setSize(c.clientWidth, c.clientHeight);
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    c.appendChild(r.domElement);
+
+    scene.add(new THREE.AmbientLight(0x303030, 0.4));
+    const l1 = new THREE.DirectionalLight(0xffffff, 1.5); l1.position.set(5, 5, 5); scene.add(l1);
+    const l2 = new THREE.DirectionalLight(0x8888ff, 0.8); l2.position.set(-5, -5, 5); scene.add(l2);
+
+    const mark = createMarkGeometry();
+    mark.scale.set(2.2, 2.2, 2.2);
+    scene.add(mark);
+    mark.traverse(m => { if (m.isMesh && m.material) { m.material.transparent = true; m.material.opacity = 0.25; } });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rect = c.getBoundingClientRect();
+      const progress = 1 - (rect.top / window.innerHeight);
+      mark.rotation.y = progress * Math.PI * 2;
+      mark.rotation.z = progress * 0.3;
+      mark.position.y = (progress - 0.5) * -2;
+      r.render(scene, cam);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+      cam.aspect = c.clientWidth / c.clientHeight;
+      cam.updateProjectionMatrix();
+      r.setSize(c.clientWidth, c.clientHeight);
+    });
+  }
+
+  function initHouse3D() {
+    const c = document.getElementById('house-3d');
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, c.clientWidth / c.clientHeight, 0.1, 100);
+    cam.position.z = 9;
+    const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    r.setSize(c.clientWidth, c.clientHeight);
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    c.appendChild(r.domElement);
+
+    scene.add(new THREE.AmbientLight(0x202020, 0.3));
+    const spot = new THREE.SpotLight(0xffffff, 5, 30, Math.PI / 6, 0.5);
+    spot.position.set(0, 8, 5);
+    scene.add(spot); scene.add(spot.target);
+    const rim = new THREE.DirectionalLight(0x6666aa, 0.6);
+    rim.position.set(-3, -3, -5); scene.add(rim);
+
+    const mark = createMarkGeometry();
+    mark.scale.set(1.4, 1.4, 1.4); scene.add(mark);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.6, roughness: 0.4 })
+    );
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -3; scene.add(ground);
+
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.005;
+      mark.rotation.y = t;
+      mark.position.y = Math.sin(t * 2) * 0.15;
+      r.render(scene, cam);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+      cam.aspect = c.clientWidth / c.clientHeight;
+      cam.updateProjectionMatrix();
+      r.setSize(c.clientWidth, c.clientHeight);
+    });
+  }
+
+  function initVault3D() {
+    const c = document.getElementById('vault-3d');
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    cam.position.z = 10;
+    const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    r.setSize(c.clientWidth, c.clientHeight);
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    c.appendChild(r.domElement);
+
+    scene.add(new THREE.AmbientLight(0x404040, 0.6));
+    const light = new THREE.PointLight(0xffffff, 2, 20);
+    light.position.set(0, 0, 5); scene.add(light);
+
+    const mark = createMarkGeometry();
+    mark.scale.set(1.5, 1.5, 1.5); scene.add(mark);
+
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.01;
+      mark.rotation.y = t * 0.5;
+      mark.rotation.x = Math.sin(t * 0.3) * 0.2;
+      const breath = 1.5 + Math.sin(t * 1.5) * 0.05;
+      mark.scale.set(breath, breath, breath);
+      r.render(scene, cam);
+    }
+    animate();
+  }
+
+  function init() {
+    startIntro();
+    initCursor();
+    initManifesto();
+    initBgParticles();
+    Modal.init();
+
+    setTimeout(() => {
+      initShowroomDesktop();
+      initShowroomMobile();
+      initQuote3D();
+      initHouse3D();
+      initVault3D();
+    }, INTRO_DURATION + 200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
